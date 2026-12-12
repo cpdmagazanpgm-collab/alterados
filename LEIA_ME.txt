@@ -1,0 +1,103 @@
+ALTERADOS PDF - MAGAZAN E SUPERMERCADO
+
+COMO USAR NO WINDOWS
+1. Extraia TODOS os arquivos do ZIP para uma pasta do seu computador.
+2. Na primeira vez, abra INSTALAR_DEPENDENCIAS.bat e aguarde a verificacao.
+3. Quando aparecer INSTALACAO CONCLUIDA E VERIFICADA, abra INICIAR.bat.
+4. Escolha o PDF geral no campo do topo. O mesmo PDF atende as duas abas.
+5. Selecione Alterados Magazan ou Alterados Supermercado.
+6. Confira a pasta de destino da aba e clique em Separar departamentos.
+7. Em Magazan, mantenha marcada a opcao de preencher a capa. O modelo enviado
+   ja acompanha o aplicativo; se desejar, selecione outro modelo .ods igual.
+8. Ao terminar, clique em Abrir pasta. A capa preenchida fica junto dos PDFs.
+   Para o outro grupo, use a outra aba.
+
+ABAS E DEPARTAMENTOS
+- Alterados Magazan: todos os codigos de 201 a 228, inclusive.
+- Alterados Supermercado: EXCLUSIVAMENTE 100, 102, 103, 104, 110, 300 e 500.
+A lista de supermercado e fixa. Nenhum outro codigo entra nesta aba.
+O programa reconhece DEPARTAMENTO pelo titulo e pelo recuo do codigo e nome,
+distinguindo corretamente os codigos de SECAO.
+Se um codigo da lista nao tiver produtos no PDF, ele aparece no resumo como
+ausente e nao e criado um PDF vazio. A lista nao e ampliada ou substituida.
+As pastas de saida tem prefixos Alterados_Magazan ou Alterados_Supermercado.
+Cada aba tem seu proprio destino, progresso e resultado.
+
+CAPA AUTOMATICA DO MAGAZAN
+- Salva CAPA_DE_ALTERACAO_PREENCHIDA.ods na pasta dos PDFs de Magazan.
+- Preenche C (No de paginas) nas tres abas: ALTERACOES_ENTREGA,
+  ALTERACOES_RECEBIMENTO e ALTERACOES_N. Os nomes originais sao preservados.
+- Reabre cada PDF final e conta suas paginas, sem usar as paginas do PDF geral.
+- Departamentos sem PDF neste processamento ficam com C realmente vazia,
+  sem gravar o numero 0 e sem manter quantidades antigas do modelo.
+- A linha 215-/266-LINGERIE MASCULINA conta EXCLUSIVAMENTE as paginas com
+  produtos da secao 266 DENTRO DO DEPARTAMENTO 212 (MODA FEMININA).
+  Nao usa o PDF 215 para essa linha. Se nao houver essa secao no 212, fica vazia.
+- Paginas com apenas um titulo de secao, sem produtos, nao entram nessa contagem.
+- D (Paginas impressas) fica vazia em cada nova capa para preenchimento manual.
+  O aplicativo nao calcula nem preenche as quantidades de paginas impressas.
+- Assinaturas, datas, formulas, fontes, bordas,
+  mesclagens, largura das colunas e configuracoes de impressao sao preservados.
+- O modelo original nao e alterado. Sempre e criada uma copia preenchida.
+- A capa mantem o formato nativo .ods. Nao exige Excel ou LibreOffice para
+  o preenchimento. Abra normalmente no LibreOffice para conferir/imprimir.
+- O modelo precisa ter uma linha para cada departamento que tenha gerado PDF.
+  Se faltar uma linha, o aplicativo informa o codigo para corrigir o modelo.
+- Supermercado gera somente os PDFs e resumos do seu grupo.
+- Se desejar gerar apenas PDFs, desmarque Preencher a capa na aba Magazan.
+
+PADRAO DOS PDFS
+O gerador de PDFs e o mesmo da versao anterior: fonte, tamanho, colunas,
+cabecalho de empresa, departamento, secoes e dados seguem o mesmo padrao.
+- Gera um PDF por departamento, com codigo e nome no arquivo.
+- Junta as continuacoes de uma mesma secao entre paginas.
+- Mantem textos, EANs, codigos, referencias, fornecedores, estoques, precos e datas.
+  Os numeros sao copiados como texto, sem arredondamento ou recalculo.
+- Cada linha de produto e mantida inteira. Quando necessario, vai para a
+  proxima pagina, com cabecalhos repetidos e numeracao de paginas refeita.
+- Confere todos os campos das linhas de produtos com o PDF de origem.
+- Cria RESUMO.txt e RESUMO.csv com contagens e codigos ausentes do grupo.
+- Caracteres proibidos em nomes do Windows, como /, sao substituidos por -.
+A posicao das quebras de pagina pode variar ao reunir os trechos de cada
+setor. Trata-se da organizacao por departamento, nao de uma copia de cada
+pagina inteira do PDF geral que mistura varios departamentos.
+
+INSTALACAO E DEPENDENCIAS
+- Windows 10 ou 11 de 64 bits. Python 3.10 a 3.14 de 64 bits.
+- INSTALAR_DEPENDENCIAS.bat verifica Python, pip, Tkinter e PyMuPDF.
+- Se faltar Python compativel, tenta instalar o Python 3.13 x64 oficial pelo
+  WinGet para o usuario atual. Nao exige alterar o PATH manualmente.
+- Se Python e WinGet estiverem ausentes, o instalador orienta a instalar o
+  Python completo em https://www.python.org/downloads/windows/ e repetir o BAT.
+- O PyMuPDF fica fixado na versao 1.26.6, usada nos testes com o PDF enviado.
+- Se o componente PDF acusar falta de DLL, tenta instalar o Visual C++ x64
+  oficial da Microsoft, verificando a assinatura digital do instalador.
+  O Windows pode pedir a confirmacao de administrador nessa etapa.
+- Cria um ambiente .venv na pasta do aplicativo. Nao ha ativacao manual.
+- Testa Tkinter, as duas abas, as listas de departamentos e a importacao
+  do aplicativo, alem de escrita, leitura e renderizacao de PDF em memoria.
+- O resultado e os erros ficam em instalacao.log.
+- INICIAR.bat verifica o ambiente e chama o instalador se faltar componente.
+- A instalacao precisa de internet e permissao para gravar na pasta extraida.
+  Depois da instalacao, o aplicativo funciona offline.
+- Se o Windows pedir reinicializacao ao instalar componentes, reinicie e
+  repita o instalador. Sucesso so e informado depois das verificacoes.
+
+ARQUIVOS E PASTAS
+O aplicativo le SOMENTE o PDF escolhido. O original nao e alterado.
+Cada execucao cria uma nova pasta com data e hora, sem substituir resultados
+anteriores. Se ocorrer erro ou cancelamento, a saida parcial e removida.
+
+COMPATIBILIDADE
+Preparado para relatorios RMS de Cadastro e Alteracoes de Precos no modelo
+dos PDFs enviados, com texto selecionavel, paginas horizontais, DEPARTAMENTO
+e SECAO com seus recuos e produtos com EAN de 13 digitos.
+O nome do PDF e a posicao das paginas podem mudar; a identificacao usa o conteudo.
+PDF escaneado, protegido por senha ou com outro modelo nao e suportado.
+
+PELO TERMINAL (OPCIONAL)
+Magazan:      INICIAR.bat "C:\Relatorios\geral.pdf" --tipo magazan
+Supermercado: INICIAR.bat "C:\Relatorios\geral.pdf" --tipo supermercado
+Para escolher o destino, acrescente --saida "C:\Relatorios\Separados".
+Para escolher outra capa, acrescente --capa "C:\Relatorios\CAPA.ods".
+Para gerar so os PDFs de Magazan, acrescente --sem-capa.

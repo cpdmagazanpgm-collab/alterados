@@ -1,0 +1,281 @@
+﻿**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261202192013
+Nome de Usuário: CPDLIDER-IP6\usuario
+Executar como Usuário: CPDLIDER-IP6\usuario
+Nome da Configuração: 
+Computador: CPDLIDER-IP6 (Microsoft Windows NT 10.0.19045.0)
+Aplicativo Host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1
+ID do Processo: 21148
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+INSTALACAO DO ALTERADOS PDF
+Verificando Python, Tkinter, pip e o componente de PDF.
+
+A INSTALACAO NAO FOI CONCLUIDA.
+Arquivo ausente: separar_departamentos.py. Extraia todos os arquivos do ZIP para a mesma pasta.
+Confira a internet e a permissao para gravar nesta pasta. Os detalhes ficam em instalacao.log.
+**********************
+Fim da transcrição do Windows PowerShell
+Hora de término: 20261202192013
+**********************
+**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261202192832
+Nome de Usuário: CPDLIDER-IP6\usuario
+Executar como Usuário: CPDLIDER-IP6\usuario
+Nome da Configuração: 
+Computador: CPDLIDER-IP6 (Microsoft Windows NT 10.0.19045.0)
+Aplicativo Host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1
+ID do Processo: 17888
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+INSTALACAO DO ALTERADOS PDF
+Verificando Python, Tkinter, pip e o componente de PDF.
+python.exe : did not find executable at 'C:\Users\usuario\AppData\Local\Programs\Python\Python314\python.exe': O 
+sistema n�o pode encontrar o arquivo especificado.
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (did not find ex...o especificado.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+py.exe : Unable to create process using 'C:\Users\usuario\AppData\Local\Programs\Python\Python313\python.exe -I -c 
+"import sys, struct, ssl, venv, ensurepip, tkinter; assert (3, 10) <= sys.version_info[:2] < (3, 15); assert 
+struct.calcsize('P') == 8; print(sys.executable)"': O sistema n�o pode encontrar o arquivo especificado.
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to creat...o especificado.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+py.exe : No suitable Python runtime found
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No suitable Python runtime found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+py.exe : No suitable Python runtime found
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No suitable Python runtime found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+py.exe : No suitable Python runtime found
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No suitable Python runtime found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+py.exe : No suitable Python runtime found
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No suitable Python runtime found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+py.exe : Unable to create process using 'C:\Users\usuario\AppData\Local\Programs\Python\Python313\python.exe -I -c 
+"import sys, struct, ssl, venv, ensurepip, tkinter; assert (3, 10) <= sys.version_info[:2] < (3, 15); assert 
+struct.calcsize('P') == 8; print(sys.executable)"': O sistema n�o pode encontrar o arquivo especificado.
+No C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1:28 caractere:25
++ ... skOutput = @(& $Executable @PrefixArguments -I -c $taskProbe 2>$null)
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to creat...o especificado.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+O ambiente anterior foi preservado em .venv_anterior_20261202_192835_de2fc3.
+
+Criando o ambiente do aplicativo...
+
+Conferindo o instalador pip...
+Looking in links: c:\Users\usuario\AppData\Local\Temp\tmpmqerg3fj
+Requirement already satisfied: setuptools in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (65.5.0)
+Requirement already satisfied: pip in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (24.0)
+
+Atualizando o pip...
+Requirement already satisfied: pip in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (24.0)
+Collecting pip
+  Using cached pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Using cached pip-26.3-py3-none-any.whl (2.0 MB)
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 24.0
+    Uninstalling pip-24.0:
+      Successfully uninstalled pip-24.0
+Successfully installed pip-26.3
+
+Instalando o componente PDF usado nos testes...
+Collecting PyMuPDF==1.26.6 (from -r C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\requirements.txt (line 1))
+  Using cached pymupdf-1.26.6-cp310-abi3-win_amd64.whl.metadata (3.4 kB)
+Using cached pymupdf-1.26.6-cp310-abi3-win_amd64.whl (18.4 MB)
+Installing collected packages: PyMuPDF
+Successfully installed PyMuPDF-1.26.6
+
+Verificando consistencia das dependencias...
+No broken requirements found.
+
+Testando as duas abas e a leitura/geracao de PDF...
+OK: Python 3.11, Tkinter, duas abas e PyMuPDF 1.26.6.
+
+INSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat.
+**********************
+Fim da transcrição do Windows PowerShell
+Hora de término: 20261202192938
+**********************
+**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261203182843
+Nome de Usuário: CPDLIDER-IP6\usuario
+Executar como Usuário: CPDLIDER-IP6\usuario
+Nome da Configuração: 
+Computador: CPDLIDER-IP6 (Microsoft Windows NT 10.0.19045.0)
+Aplicativo Host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1
+ID do Processo: 8316
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+INSTALACAO DO ALTERADOS PDF
+Verificando Python, Tkinter, pip e o componente de PDF.
+
+Conferindo o instalador pip...
+Looking in links: c:\Users\usuario\AppData\Local\Temp\tmp8s076hob
+Requirement already satisfied: setuptools in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (65.5.0)
+Requirement already satisfied: pip in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (26.3)
+
+Atualizando o pip...
+Requirement already satisfied: pip in .\.venv\Lib\site-packages (26.3)
+
+Instalando o componente PDF usado nos testes...
+Requirement already satisfied: PyMuPDF==1.26.6 in .\.venv\Lib\site-packages (from -r C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\requirements.txt (line 1)) (1.26.6)
+
+Verificando consistencia das dependencias...
+No broken requirements found.
+
+Testando as duas abas e a leitura/geracao de PDF...
+OK: Python 3.11, Tkinter, duas abas e PyMuPDF 1.26.6.
+
+INSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat.
+**********************
+Fim da transcrição do Windows PowerShell
+Hora de término: 20261203182900
+**********************
+**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261203182949
+Nome de Usuário: CPDLIDER-IP6\usuario
+Executar como Usuário: CPDLIDER-IP6\usuario
+Nome da Configuração: 
+Computador: CPDLIDER-IP6 (Microsoft Windows NT 10.0.19045.0)
+Aplicativo Host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1
+ID do Processo: 14100
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+INSTALACAO DO ALTERADOS PDF
+Verificando Python, Tkinter, pip e o componente de PDF.
+
+Conferindo o instalador pip...
+Looking in links: c:\Users\usuario\AppData\Local\Temp\tmpdqbrma_o
+Requirement already satisfied: setuptools in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (65.5.0)
+Requirement already satisfied: pip in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (26.3)
+
+Atualizando o pip...
+Requirement already satisfied: pip in .\.venv\Lib\site-packages (26.3)
+
+Instalando o componente PDF usado nos testes...
+Requirement already satisfied: PyMuPDF==1.26.6 in .\.venv\Lib\site-packages (from -r C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\requirements.txt (line 1)) (1.26.6)
+
+Verificando consistencia das dependencias...
+No broken requirements found.
+
+Testando as duas abas e a leitura/geracao de PDF...
+OK: Python 3.11, Tkinter, duas abas e PyMuPDF 1.26.6.
+
+INSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat.
+**********************
+Fim da transcrição do Windows PowerShell
+Hora de término: 20261203182959
+**********************
+**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261203183430
+Nome de Usuário: CPDLIDER-IP6\usuario
+Executar como Usuário: CPDLIDER-IP6\usuario
+Nome da Configuração: 
+Computador: CPDLIDER-IP6 (Microsoft Windows NT 10.0.19045.0)
+Aplicativo Host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\instalar_dependencias.ps1
+ID do Processo: 17200
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+INSTALACAO DO ALTERADOS PDF
+Verificando Python, Tkinter, pip e o componente de PDF.
+
+Conferindo o instalador pip...
+Looking in links: c:\Users\usuario\AppData\Local\Temp\tmp2cg3oyws
+Requirement already satisfied: setuptools in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (65.5.0)
+Requirement already satisfied: pip in c:\users\usuario\onedrive\desktop\alterados automatico mgz\.venv\lib\site-packages (26.3)
+
+Atualizando o pip...
+Requirement already satisfied: pip in .\.venv\Lib\site-packages (26.3)
+
+Instalando o componente PDF usado nos testes...
+Requirement already satisfied: PyMuPDF==1.26.6 in .\.venv\Lib\site-packages (from -r C:\Users\usuario\OneDrive\Desktop\ALTERADOS AUTOMATICO MGZ\requirements.txt (line 1)) (1.26.6)
+
+Verificando consistencia das dependencias...
+No broken requirements found.
+
+Testando as duas abas e a leitura/geracao de PDF...
+OK: Python 3.11, Tkinter, duas abas e PyMuPDF 1.26.6.
+
+INSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat.
+**********************
+Fim da transcrição do Windows PowerShell
+Hora de término: 20261203183442
+**********************
