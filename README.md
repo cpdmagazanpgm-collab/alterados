@@ -1,7 +1,7 @@
 # Alterados PDF
 
 Aplicativo para separar relatórios de alterações de preços em PDFs por
-departamento e, opcionalmente, preencher a capa ODS do Grupo Líder.
+departamento e, opcionalmente, preencher a capa ODS do Magazan.
 
 ## Requisitos
 
@@ -15,9 +15,9 @@ departamento e, opcionalmente, preencher a capa ODS do Grupo Líder.
 1. Extraia todos os arquivos do projeto para uma pasta.
 2. Execute `INICIAR.bat`. Na primeira vez ele instala o que falta e cria o
    atalho "Alterados PDF" na área de trabalho; depois, é só abrir o atalho.
-3. Escolha o PDF geral, selecione a aba Grupo Líder ou Supermercado e informe a
+3. Escolha o PDF geral, selecione a aba Magazan ou Supermercado e informe a
    pasta de destino.
-4. Na aba Grupo Líder, mantenha o preenchimento da capa ativado se quiser gerar
+4. Na aba Magazan, mantenha o preenchimento da capa ativado se quiser gerar
    também uma cópia preenchida do modelo ODS.
 
 O instalador cria o ambiente virtual local `.venv`. Não é necessário ativá-lo
