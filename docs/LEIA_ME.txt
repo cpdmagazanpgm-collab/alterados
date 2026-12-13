@@ -76,7 +76,7 @@ INSTALACAO E DEPENDENCIAS
 - Cria um ambiente .venv na pasta do aplicativo. Nao ha ativacao manual.
 - Testa Tkinter, as duas abas, as listas de departamentos e a importacao
   do aplicativo, alem de escrita, leitura e renderizacao de PDF em memoria.
-- O resultado e os erros ficam em instalacao.log.
+- O resultado e os erros ficam em logs\instalacao.log.
 - INICIAR.bat verifica o ambiente e chama o instalador se faltar componente.
 - A instalacao precisa de internet e permissao para gravar na pasta extraida.
   Depois da instalacao, o aplicativo funciona offline.

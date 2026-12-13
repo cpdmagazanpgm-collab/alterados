@@ -46,7 +46,8 @@ def verificar(rapido=False, sem_interface=False):
             raise RuntimeError("A lista de departamentos de supermercado foi alterada.")
         if tuple(app.DEPARTAMENTOS_MAGAZAN) != tuple(range(201, 229)):
             raise RuntimeError("A faixa de departamentos de Magazan foi alterada.")
-        if not callable(app.atualizar_capa) or not caminho.with_name("CAPA_DE_ALTERACAO.ods").is_file():
+        modelo_capa = caminho.parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
+        if not callable(app.atualizar_capa) or not modelo_capa.is_file():
             raise RuntimeError("O modelo ou o componente de preenchimento da capa não foi encontrado.")
     finally:
         sys.modules.pop(spec.name, None)

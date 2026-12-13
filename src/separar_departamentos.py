@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Separa relatórios RMS por DEPARTAMENTO: Magazan e Supermercado.
 
-Interface: python separar_departamentos.py
-Terminal:  python separar_departamentos.py relatorio.pdf --tipo supermercado --saida pasta_destino
+Interface: python src/separar_departamentos.py
+Terminal:  python src/separar_departamentos.py relatorio.pdf --tipo supermercado --saida pasta_destino
 
 Dependência: PyMuPDF (requirements.txt). O arquivo de entrada é somente lido.
 """
@@ -443,7 +443,7 @@ def separar(arquivo: Path, pasta_base: Path, progresso: Callable[[str], None] = 
         raise ErroRelatorio("Escolha Magazan ou Supermercado.")
     configuracao = CONFIGURACOES[tipo]
     if tipo == "magazan" and modelo_capa is not None:
-        modelo_capa = (Path(__file__).resolve().with_name("CAPA_DE_ALTERACAO.ods")
+        modelo_capa = (Path(__file__).resolve().parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
                        if modelo_capa == "auto" else Path(modelo_capa).expanduser().resolve())
         if not modelo_capa.is_file():
             raise ErroRelatorio("Modelo da capa não encontrado. Extraia todos os arquivos do ZIP ou selecione o modelo .ods.")
@@ -588,7 +588,7 @@ def interface(tipo_inicial="magazan", modelo_capa_inicial="auto"):
         fila = queue.Queue()
         cancelar = threading.Event()
         usar_capa = tk.BooleanVar(value=tipo == "magazan" and modelo_capa_inicial is not None)
-        modelo_padrao = Path(__file__).resolve().with_name("CAPA_DE_ALTERACAO.ods")
+        modelo_padrao = Path(__file__).resolve().parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
         arquivo_capa = tk.StringVar(value=str(modelo_padrao if modelo_capa_inicial in (None, "auto") else modelo_capa_inicial))
         controles_capa = []
 

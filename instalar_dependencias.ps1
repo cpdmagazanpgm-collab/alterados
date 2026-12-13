@@ -96,11 +96,19 @@ function Install-CppRuntime {
 
 try {
     Set-Location -LiteralPath $appRoot
-    Start-Transcript -LiteralPath (Join-Path $appRoot 'instalacao.log') -Append | Out-Null
+    $taskLogDir = Join-Path $appRoot 'logs'
+    New-Item -ItemType Directory -Path $taskLogDir -Force | Out-Null
+    Start-Transcript -LiteralPath (Join-Path $taskLogDir 'instalacao.log') -Append | Out-Null
     $taskTranscript = $true
     Write-Host 'INSTALACAO DO ALTERADOS PDF' -ForegroundColor Cyan
     Write-Host 'Verificando Python, Tkinter, pip e o componente de PDF.'
-    foreach ($taskFile in @('requirements.txt', 'separar_departamentos.py', 'verificar_ambiente.py', 'capa_ods.py', 'CAPA_DE_ALTERACAO.ods')) {
+    foreach ($taskFile in @(
+        'requirements.txt',
+        'src\separar_departamentos.py',
+        'src\verificar_ambiente.py',
+        'src\capa_ods.py',
+        'assets\CAPA_DE_ALTERACAO.ods'
+    )) {
         if (-not (Test-Path -LiteralPath (Join-Path $appRoot $taskFile) -PathType Leaf)) {
             throw "Arquivo ausente: $taskFile. Extraia todos os arquivos do ZIP para a mesma pasta."
         }
@@ -129,7 +137,7 @@ try {
             ) -Etapa 'Instalando o Python 3.13 x64 oficial para este usuario...'
             $taskPython = Find-Python
             if (-not $taskPython) {
-                throw 'O Python foi instalado, mas pip/Tkinter ainda nao foram encontrados. Consulte instalacao.log e repare a instalacao completa do Python.'
+                throw 'O Python foi instalado, mas pip/Tkinter ainda nao foram encontrados. Consulte logs\instalacao.log e repare a instalacao completa do Python.'
             }
         }
         if (Test-Path -LiteralPath $taskVenv) {
@@ -158,13 +166,13 @@ try {
         Install-CppRuntime
     }
     Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', '-m', 'pip', 'check') -Etapa 'Verificando consistencia das dependencias...'
-    Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', (Join-Path $appRoot 'verificar_ambiente.py')) -Etapa 'Testando as duas abas e a leitura/geracao de PDF...'
+    Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', (Join-Path $appRoot 'src\verificar_ambiente.py')) -Etapa 'Testando as duas abas e a leitura/geracao de PDF...'
     Write-Host "`nINSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat." -ForegroundColor Green
     $taskResult = 0
 } catch {
     Write-Host "`nA INSTALACAO NAO FOI CONCLUIDA." -ForegroundColor Red
     Write-Host $_.Exception.Message -ForegroundColor Yellow
-    Write-Host 'Confira a internet e a permissao para gravar nesta pasta. Os detalhes ficam em instalacao.log.'
+    Write-Host 'Confira a internet e a permissao para gravar nesta pasta. Os detalhes ficam em logs\instalacao.log.'
 } finally {
     if ($taskTranscript) { Stop-Transcript | Out-Null }
 }

@@ -4,10 +4,10 @@ chcp 65001 >nul
 title Alterados PDF - Magazan e Supermercado
 pushd "%~dp0"
 if errorlevel 1 goto falha_pasta
-if not exist "separar_departamentos.py" goto arquivos_faltando
-if not exist "verificar_ambiente.py" goto arquivos_faltando
+if not exist "src\separar_departamentos.py" goto arquivos_faltando
+if not exist "src\verificar_ambiente.py" goto arquivos_faltando
 if not exist ".venv\Scripts\python.exe" goto preparar
-".venv\Scripts\python.exe" -I "verificar_ambiente.py" --rapido >nul 2>&1
+".venv\Scripts\python.exe" -I "src\verificar_ambiente.py" --rapido >nul 2>&1
 if errorlevel 1 goto preparar
 goto executar
 
@@ -17,7 +17,7 @@ call "INSTALAR_DEPENDENCIAS.bat" --sem-pausa
 if errorlevel 1 goto falha_instalacao
 
 :executar
-".venv\Scripts\python.exe" "separar_departamentos.py" %*
+".venv\Scripts\python.exe" "src\separar_departamentos.py" %*
 set "TASK_APP_EXIT=%ERRORLEVEL%"
 if not "%TASK_APP_EXIT%"=="0" goto falha_execucao
 popd
@@ -30,7 +30,7 @@ pause
 exit /b 1
 
 :falha_instalacao
-echo A preparacao nao foi concluida. Veja a mensagem acima e instalacao.log.
+echo A preparacao nao foi concluida. Veja a mensagem acima e logs\instalacao.log.
 popd
 pause
 exit /b 1
