@@ -2,8 +2,9 @@
 
 As formas (cartões, botões e ícones) são desenhadas com o PyMuPDF, já usado pelo
 aplicativo, para ficarem com bordas suaves. Os textos e campos são do Tkinter.
-Todas as coordenadas são as do layout base (1402 x 1077) e são escaladas
-conforme o tamanho da janela.
+As coordenadas partem do layout base (1402 x 1077) e se adaptam à janela: os
+cartões esticam na largura, a barra lateral encolhe em janelas estreitas e o
+cabeçalho some em janelas baixas.
 """
 from __future__ import annotations
 
@@ -13,7 +14,9 @@ import sys
 import threading
 from pathlib import Path
 
-LARGURA, ALTURA = 1402, 1077
+ALTURA, ALTURA_SEM_TOPO = 1077, 927
+LATERAL, LATERAL_COMPACTA = 236, 92
+FRACAO_LARGURA, FRACAO_ALTURA = 0.60, 0.86  # parte da tela ocupada ao abrir
 MENSAGEM_INICIAL = "Selecione o PDF geral e clique em Separar departamentos."
 
 AZUL = {"cor": "#0a63e8", "escura": "#0750c4", "suave": "#e4efff", "caixa": "#e3e8f7",
@@ -40,13 +43,13 @@ class Pintor:
 
     def __init__(self, fitz, pagina):
         self.f, self.p = fitz, pagina
-        self.ox = 0
+        self.ox = self.oy = 0
 
     def pt(self, x, y):
-        return self.f.Point(x + self.ox, y)
+        return self.f.Point(x + self.ox, y + self.oy)
 
     def ret(self, x0, y0, x1, y1, fundo=None, borda=None, raio=0, esp=1.5, opac=1):
-        r = self.f.Rect(x0 + self.ox, y0, x1 + self.ox, y1)
+        r = self.f.Rect(x0 + self.ox, y0 + self.oy, x1 + self.ox, y1 + self.oy)
         curva = min(0.5, raio / min(r.width, r.height)) if raio else None
         self.p.draw_rect(r, color=_rgb(borda) if borda else None, fill=_rgb(fundo) if fundo else None,
                          width=esp if borda else 0, radius=curva, fill_opacity=opac)
@@ -143,21 +146,20 @@ class Interface:
             except (AttributeError, OSError):
                 pass
         self.raiz = raiz = tk.Tk()
-        raiz.title("Alterados PDF - Magazan e Supermercado")
+        raiz.title("Alterados PDF - Grupo Líder e Supermercado")
         familias = set(font.families(raiz))
         self.fonte = next((f for f in ("Segoe UI", "Inter", "Open Sans", "DejaVu Sans") if f in familias),
                           "TkDefaultFont")
 
-        dpi = raiz.winfo_fpixels("1i") / 96
         larg_tela, alt_tela = raiz.winfo_screenwidth(), raiz.winfo_screenheight()
-        escala = max(0.5, min(0.85 * dpi, larg_tela * 0.95 / LARGURA, (alt_tela - 100) / ALTURA))
-        raiz.geometry(f"{round(LARGURA * escala)}x{round(ALTURA * escala)}")
-        raiz.minsize(round(LARGURA * min(escala, 0.55)), round(ALTURA * min(escala, 0.55)))
+        larg, alt = round(larg_tela * FRACAO_LARGURA), round(alt_tela * FRACAO_ALTURA)
+        raiz.geometry(f"{larg}x{alt}+{(larg_tela - larg) // 2}+{max(0, (alt_tela - alt) // 2 - 20)}")
+        raiz.minsize(min(700, larg), min(520, alt))
         raiz.configure(bg=FUNDO)
 
         self.tela = tk.Canvas(raiz, bg=FUNDO, highlightthickness=0)
         self.tela.pack(fill="both", expand=True)
-        self.s, self.ox = escala, 0
+        self.s, self.ox, self.oy, self.direita = 1.0, 0, 0, 1381
         self.aba = tipo_inicial
         self.ocupado = None
         self.passo = 0.0
@@ -208,9 +210,12 @@ class Interface:
     def X(self, x):
         return (x + self.ox) * self.s
 
+    def Y(self, y):
+        return (y + self.oy) * self.s
+
     def texto(self, x, y, conteudo, tam, cor=TEXTO, negrito=False, ancora="w", **opcoes):
         fonte = (self.fonte, -max(8, round(tam * self.s)), "bold" if negrito else "normal")
-        return self.tela.create_text(self.X(x), y * self.s, text=conteudo, font=fonte, fill=cor,
+        return self.tela.create_text(self.X(x), self.Y(y), text=conteudo, font=fonte, fill=cor,
                                      anchor=ancora, **opcoes)
 
     def area(self, x0, y0, x1, y1, comando):
@@ -221,15 +226,25 @@ class Interface:
         fitz = self.app.fitz
         larg = max(self.tela.winfo_width(), 200)
         alt = max(self.tela.winfo_height(), 200)
-        self.s = s = min(larg / LARGURA, alt / ALTURA)
-        self.ox = max(0.0, (larg / s - LARGURA) / 2)
+        sem_topo = alt / ALTURA < 0.75
+        altura = ALTURA_SEM_TOPO if sem_topo else ALTURA
+        self.s = s = min(larg / 1060, alt / altura)
+        larg_base, alt_base = larg / s, alt / s
+        lateral = LATERAL_COMPACTA if larg_base < 1200 else LATERAL
+        desloca = lateral - LATERAL
+        limite = larg_base - desloca - 21
+        self.direita = min(limite, 1764)
+        self.ox = desloca + (limite - self.direita) / 2
+        self.oy = (alt_base - altura) / 2 - (ALTURA - altura)
         self.areas, self.textos = [], []
         with fitz.open() as doc:
-            pagina = doc.new_page(width=larg / s, height=alt / s)
+            pagina = doc.new_page(width=larg_base, height=alt_base)
             p = Pintor(fitz, pagina)
-            self.pintar_fundo(p, larg / s, alt / s)
-            p.ox = self.ox
-            self.pintar_topo(p)
+            self.pintar_fundo(p, larg_base, alt_base, lateral)
+            p.ox, p.oy = self.ox, self.oy
+            if not sem_topo:
+                self.pintar_topo(p)
+            self.pintar_pdf(p)
             self.pintar_abas(p)
             imagem = pagina.get_pixmap(matrix=fitz.Matrix(s, s), alpha=False).tobytes("png")
         self.fundo = self.tk.PhotoImage(data=imagem)
@@ -248,7 +263,8 @@ class Interface:
         """Texto a escrever depois que a imagem de fundo for colocada."""
         self.textos.append(lambda: self.texto(*args, **opcoes))
 
-    def pintar_fundo(self, p, larg, alt):
+    def pintar_fundo(self, p, larg, alt, lateral):
+        compacta = lateral == LATERAL_COMPACTA
         p.ret(0, 0, larg, alt, fundo=FUNDO)
         p.forma([("M", larg * 0.55, 190), ("C", larg * 0.7, 40, larg * 0.85, 190, larg, 60),
                  ("L", larg, 0), ("L", larg * 0.72, 0)], fundo="#ffffff", opac=0.6)
@@ -257,43 +273,53 @@ class Interface:
         faixas = 60
         for i in range(faixas):
             cor = _mistura("#0b4fae", "#052761", min(1, i / faixas * 2.2))
-            p.ret(0, i * alt / faixas, 236, alt, fundo=cor)
-        r = 62
-        k = r * 0.45
-        p.forma([("M", 236 - r, -1), ("C", 236 - k, 0, 236, k, 236, r), ("L", 237, -1)], fundo=FUNDO)
-        p.forma([("M", 236, alt - r), ("C", 236, alt - k, 236 - k, alt, 236 - r, alt), ("L", 237, alt + 1)],
+            p.ret(0, i * alt / faixas, lateral, alt, fundo=cor)
+        r = 30 if compacta else 62
+        k, w = r * 0.45, lateral
+        p.forma([("M", w - r, -1), ("C", w - k, 0, w, k, w, r), ("L", w + 1, -1)], fundo=FUNDO)
+        p.forma([("M", w, alt - r), ("C", w, alt - k, w - k, alt, w - r, alt), ("L", w + 1, alt + 1)],
                 fundo=FUNDO)
-        p.forma([("M", 0, 700), ("C", 90, 680, 190, 640, 236, 560), ("L", 236, 640),
-                 ("C", 180, 720, 90, 750, 0, 765)], fundo="#1c6fd6", opac=0.22)
 
-        # Logo PDF.
+        # Logo PDF (desenhado centrado em x = 121.5).
+        p.ox = lateral / 2 - 121.5 if compacta else 0
         p.forma([("M", 88, 62), ("L", 138, 62), ("L", 163, 87), ("L", 163, 148), ("L", 88, 148)],
                 fundo="#e8eefb")
         p.forma([("M", 138, 62), ("L", 138, 87), ("L", 163, 87)], fundo="#b9c8e8")
         p.ret(99, 80, 125, 86, fundo="#b9c8e8", raio=3)
         p.ret(99, 94, 150, 100, fundo="#b9c8e8", raio=3)
         p.ret(80, 108, 147, 145, fundo="#e01b24", raio=7)
-        self.textos.append(lambda: self._fixo(113.5, 127, "PDF", 23, "#ffffff"))
-        self.textos.append(lambda: self._fixo(123, 179, "Alterados PDF", 27, "#ffffff"))
-        self.textos.append(lambda: self._fixo(123, 209, "Magazan e Supermercado", 14.5, "#ffffff", False))
+        self.textos.append(lambda x=113.5 + p.ox: self._fixo(x, 127, "PDF", 23, "#ffffff"))
+        if not compacta:
+            self.textos.append(lambda: self._fixo(123, 179, "Alterados PDF", 27, "#ffffff"))
+            self.textos.append(lambda: self._fixo(118, 209, "Grupo Líder e Supermercado", 13.5,
+                                                  "#ffffff", False))
 
         # Menu.
-        p.ret(20, 287, 221, 356, fundo="#0b52c4", borda="#1d7cf0", raio=12, esp=2)
-        p.casa(63, 322, "#ffffff")
-        self.textos.append(lambda: self._fixo(96, 322, "Início", 17, "#ffffff", True, "w"))
-        p.info(63, 395, "#d5def0", "#0a3274", 15)
-        self.textos.append(lambda: self._fixo(96, 395, "Sobre", 17, "#d5def0", True, "w"))
-        self.areas.append((20 - self.ox, 371, 221 - self.ox, 420, self.sobre))
+        p.ox = 0
+        x0, x1, icone = (14, lateral - 14, lateral / 2) if compacta else (20, 221, 63)
+        p.ret(x0, 287, x1, 356, fundo="#0b52c4", borda="#1d7cf0", raio=12, esp=2)
+        p.casa(icone, 322, "#ffffff")
+        p.info(icone, 395, "#d5def0", "#0a3274", 15)
+        if not compacta:
+            self.textos.append(lambda: self._fixo(96, 322, "Início", 17, "#ffffff", True, "w"))
+            self.textos.append(lambda: self._fixo(96, 395, "Sobre", 17, "#d5def0", True, "w"))
+        self.areas.append((x0 - self.ox, 371 - self.oy, x1 - self.ox, 420 - self.oy,
+                           self.sobre))
 
         # Marca no rodapé.
-        base = max(alt, ALTURA)
-        p.carrinho(114, min(alt, base) - 143, "#ffffff", 2.1)
-        self.textos.append(lambda: self._fixo(119, alt - 88, "MAGAZAN", 30, "#ffffff"))
-        self.textos.append(lambda: self._fixo(119, alt - 60, "Tecnologia a seu favor", 13.5, "#ffffff", False))
+        if compacta:
+            p.carrinho(lateral / 2, alt - 100, "#ffffff", 1.4)
+            self.textos.append(lambda: self._fixo(lateral / 2, alt - 58, "GRUPO", 16, "#ffffff"))
+            self.textos.append(lambda: self._fixo(lateral / 2, alt - 38, "LÍDER", 16, "#ffffff"))
+        else:
+            p.carrinho(114, alt - 143, "#ffffff", 2.1)
+            self.textos.append(lambda: self._fixo(118, alt - 88, "GRUPO LÍDER", 28, "#ffffff"))
+            self.textos.append(lambda: self._fixo(118, alt - 58, "Tecnologia a seu favor", 13.5,
+                                                  "#ffffff", False))
 
     def _fixo(self, x, y, conteudo, tam, cor, negrito=True, ancora="center"):
-        """Texto da barra lateral, que não acompanha a centralização do conteúdo."""
-        return self.texto(x - self.ox, y, conteudo, tam, cor, negrito, ancora)
+        """Texto da barra lateral, que não acompanha o deslocamento do conteúdo."""
+        return self.texto(x - self.ox, y - self.oy, conteudo, tam, cor, negrito, ancora)
 
     def cartao(self, p, x0, y0, x1, y1, raio=18):
         p.sombra(x0, y0, x1, y1, raio)
@@ -341,7 +367,7 @@ class Interface:
         def mostrar(focar=False):
             entrada.configure(font=(self.fonte, -max(8, round(17 * self.s)), "bold" if negrito else "normal"),
                               state="normal" if habilitado else "readonly")
-            self.tela.create_window(self.X(inicio), meio * self.s, window=entrada, anchor="w",
+            self.tela.create_window(self.X(inicio), self.Y(meio), window=entrada, anchor="w",
                                     width=largura * self.s, height=(y1 - y0 - 8) * self.s)
             entrada.xview_moveto(1)
             if focar:
@@ -371,21 +397,23 @@ class Interface:
         self.T(448, 115, "Escolha o PDF geral e use a aba do grupo desejado.", 24, APAGADO)
         p.ret(448, 143, 562, 149, fundo=azul, raio=3)
 
-        self.cartao(p, 264, 174, 1381, 319)
+    def pintar_pdf(self, p):
+        azul, d = AZUL["cor"], self.direita
+        self.cartao(p, 264, 174, d, 319)
         self.numero(p, 282, 194, "1", azul)
         self.T(333, 212, "PDF geral", 27, TITULO, True)
         livre = self.ocupado is None
-        self.campo(p, "pdf", 282, 241, 1123, 300, self.arquivo_pdf, "Selecione o PDF geral...", "arquivo", livre)
-        self.botao(p, 1139, 241, 1360, 303, "Escolher PDF", "pasta", self.escolher_pdf, AZUL, livre, 18)
+        self.campo(p, "pdf", 282, 241, d - 258, 300, self.arquivo_pdf, "Selecione o PDF geral...", "arquivo", livre)
+        self.botao(p, d - 242, 241, d - 21, 303, "Escolher PDF", "pasta", self.escolher_pdf, AZUL, livre, 18)
 
     def pintar_abas(self, p):
         tipo, aba = self.aba, self.abas[self.aba]
         tema = TEMAS[tipo]
-        cor, livre = tema["cor"], self.ocupado is None
-        self.cartao(p, 264, 402, 1381, 1035)
+        cor, livre, d = tema["cor"], self.ocupado is None, self.direita
+        self.cartao(p, 264, 402, d, 1035)
 
-        for chave, x0, x1, rotulo in (("magazan", 269, 543, "Alterados Magazan"),
-                                      ("supermercado", 545, 870, "Alterados Supermercado")):
+        for chave, x0, x1, rotulo in (("magazan", 269, 585, "Alterados Grupo Líder"),
+                                      ("supermercado", 587, 912, "Alterados Supermercado")):
             ativa = chave == tipo
             fundo = TEMAS[chave]["cor"] if ativa else "#e6ecf9"
             p.forma([("M", x0, 404), ("L", x0, 358), ("C", x0, 347, x0 + 7, 340, x0 + 18, 340),
@@ -405,43 +433,43 @@ class Interface:
 
         p.pasta(307, 525, cor, 1.05, recorte="#ffffff")
         self.T(338, 526, "Pasta de destino desta aba", 17, TITULO, True)
-        self.campo(p, tipo, 291, 545, 1144, 595, aba["pasta"], "Escolha a pasta de destino...", "pasta", livre)
-        self.botao(p, 1159, 543, 1360, 596, "Escolher pasta", "pasta", self.escolher_pasta, tema, livre)
+        self.campo(p, tipo, 291, 545, d - 237, 595, aba["pasta"], "Escolha a pasta de destino...", "pasta", livre)
+        self.botao(p, d - 222, 543, d - 21, 596, "Escolher pasta", "pasta", self.escolher_pasta, tema, livre)
 
         if tipo == "magazan":
             ligada = self.usar_capa
-            p.ret(283, 615, 1363, 662, fundo=tema["suave"], raio=10)
+            p.ret(283, 615, d - 18, 662, fundo=tema["suave"], raio=10)
             if ligada:
                 p.info(319, 640, cor)
             else:
                 p.circulo(319, 640, 14, borda=APAGADO, esp=3)
             self.T(351, 641, "Preencher a capa: coluna C com as páginas dos PDFs finais", 17, TITULO, True)
-            self.T(1345, 641, "Ativado (clique para desligar)" if ligada else "Desligado (clique para ligar)",
+            self.T(d - 36, 641, "Ativado (clique para desligar)" if ligada else "Desligado (clique para ligar)",
                    14, APAGADO, False, "e")
             if livre:
-                self.area(283, 615, 1363, 662, self.alternar_capa)
-            self.campo(p, "capa", 295, 665, 1147, 716, self.arquivo_capa, "Selecione o modelo .ods...",
+                self.area(283, 615, d - 18, 662, self.alternar_capa)
+            self.campo(p, "capa", 295, 665, d - 234, 716, self.arquivo_capa, "Selecione o modelo .ods...",
                        "arquivo", livre and ligada, True)
-            self.botao(p, 1162, 664, 1360, 716, "Escolher capa", "pasta", self.escolher_capa, tema,
+            self.botao(p, d - 219, 664, d - 21, 716, "Escolher capa", "pasta", self.escolher_capa, tema,
                        livre and ligada)
-            p.ret(286, 732, 1360, 795, fundo=tema["caixa"], raio=12)
+            p.ret(286, 732, d - 21, 795, fundo=tema["caixa"], raio=12)
             p.visto(326, 763, VERDE)
             self.T(369, 754, "Sem páginas: campo em branco. Páginas impressas: preenchimento manual.", 17)
             self.T(369, 776, "215-/266: conta a seção 266 do departamento 212.", 17)
         else:
-            p.ret(286, 615, 1360, 795, fundo=tema["caixa"], raio=12)
+            p.ret(286, 615, d - 21, 795, fundo=tema["caixa"], raio=12)
             p.visto(326, 670, cor)
             self.T(369, 659, "Somente os departamentos 100, 102, 103, 104, 110, 300 e 500.", 18, TITULO, True)
             self.T(369, 686, "A lista é fixa: nenhum outro código entra nesta aba.", 17)
-            self.T(369, 746, "Gera PDFs e resumos. A capa de alteração é exclusiva do Magazan.", 17)
+            self.T(369, 746, "Gera PDFs e resumos. A capa de alteração é exclusiva do Grupo Líder.", 17)
             p.info(326, 746, cor)
 
-        p.ret(286, 799, 1360, 863, fundo=tema["caixa"], raio=12)
+        p.ret(286, 799, d - 21, 863, fundo=tema["caixa"], raio=12)
         p.info(326, 831, cor)
         self.T(369, 821, "Identifica DEPARTAMENTO pelo cabeçalho e pelo código e nome.", 17)
         self.T(369, 843, "Gera somente os departamentos desta aba que tenham produtos no PDF.", 17)
 
-        p.ret(291, 881, 1358, 897, fundo="#d5ddf0", borda="#bcc7df", raio=8, esp=1)
+        p.ret(291, 881, d - 23, 897, fundo="#d5ddf0", borda="#bcc7df", raio=8, esp=1)
         p.visto(304, 923, VERDE if tipo == "magazan" else cor, 11)
         self.textos.append(self._status)
 
@@ -449,7 +477,7 @@ class Interface:
         self.botao(p, 291, 954, 600, 1015, "Separar departamentos", "iniciar", self.iniciar, tema, livre)
         self.botao(p, 617, 954, 832, 1015, "Abrir pasta", "pasta", self.abrir_pasta,
                    ativo=bool(aba["resultado"]) and os.name == "nt")
-        self.botao(p, 1201, 954, 1359, 1015, "Cancelar", "cancelar", aba["cancelar"].set, ativo=rodando)
+        self.botao(p, d - 180, 954, d - 22, 1015, "Cancelar", "cancelar", aba["cancelar"].set, ativo=rodando)
 
     def _status(self):
         self.item_status = self.texto(332, 923, "", 17, TITULO, True)
@@ -457,21 +485,24 @@ class Interface:
 
     def atualizar_status(self):
         mensagem = " ".join(self.abas[self.aba]["status"].split())
-        if len(mensagem) > 110:
-            mensagem = mensagem[:52] + " ... " + mensagem[-52:]
+        limite = int((self.direita - 360) / 10)
+        if len(mensagem) > limite:
+            metade = (limite - 5) // 2
+            mensagem = mensagem[:metade] + " ... " + mensagem[-metade:]
         self.tela.itemconfigure(self.item_status, text=mensagem)
 
     def pintar_progresso(self):
         self.tela.delete("progresso")
+        fim = self.direita - 31
         if self.ocupado == self.aba:
-            inicio = 299 + (self.passo % 1) * 1220 - 170
-            x0, x1 = max(299, inicio), min(1350, inicio + 170)
+            inicio = 299 + (self.passo % 1) * (fim - 129) - 170
+            x0, x1 = max(299, inicio), min(fim, inicio + 170)
         elif self.abas[self.aba]["concluido"]:
-            x0, x1 = 299, 1350
+            x0, x1 = 299, fim
         else:
             return
         if x1 > x0:
-            self.tela.create_line(self.X(x0), 889 * self.s, self.X(x1), 889 * self.s, width=16 * self.s,
+            self.tela.create_line(self.X(x0), self.Y(889), self.X(x1), self.Y(889), width=16 * self.s,
                                   capstyle="round", fill=TEMAS[self.aba]["cor"], tags="progresso")
 
     def animar(self):
@@ -482,7 +513,7 @@ class Interface:
 
     # ---------------------------------------------------------------- eventos
     def _alvo(self, evento):
-        x, y = evento.x / self.s - self.ox, evento.y / self.s
+        x, y = evento.x / self.s - self.ox, evento.y / self.s - self.oy
         for x0, y0, x1, y1, comando in reversed(self.areas):
             if x0 <= x <= x1 and y0 <= y <= y1:
                 return comando
@@ -506,7 +537,7 @@ class Interface:
         self.agendar()
 
     def sobre(self):
-        self.aviso.showinfo("Sobre", "Alterados PDF - Magazan e Supermercado\n\n"
+        self.aviso.showinfo("Sobre", "Alterados PDF - Grupo Líder e Supermercado\n\n"
                             "Separa o relatório geral de alterações de preços em um PDF por departamento.",
                             parent=self.raiz)
 

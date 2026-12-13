@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Separa relatórios RMS por DEPARTAMENTO: Magazan e Supermercado.
+"""Separa relatórios RMS por DEPARTAMENTO: Grupo Líder e Supermercado.
 
 Interface: python src/separar_departamentos.py
 Terminal:  python src/separar_departamentos.py relatorio.pdf --tipo supermercado --saida pasta_destino
@@ -36,8 +36,8 @@ DEPARTAMENTOS_MAGAZAN = tuple(range(MINIMO, MAXIMO + 1))
 DEPARTAMENTOS_SUPERMERCADO = (100, 102, 103, 104, 110, 300, 500)
 CONFIGURACOES = {
     "magazan": {
-        "titulo": "Alterados Magazan",
-        "pasta": "Alterados_Magazan",
+        "titulo": "Alterados Grupo Líder",
+        "pasta": "Alterados_Grupo_Lider",
         "departamentos": DEPARTAMENTOS_MAGAZAN,
         "descricao": "Departamentos 201 a 228",
     },
@@ -224,7 +224,7 @@ def montar_modelo(pagina, linhas: list[Linha], x_depto: float) -> Modelo:
 
 def analisar(documento, progresso: Callable[[str], None], cancelar=None, tipo="magazan"):
     if tipo not in CONFIGURACOES:
-        raise ErroRelatorio("Escolha Magazan ou Supermercado.")
+        raise ErroRelatorio("Escolha Grupo Líder ou Supermercado.")
     permitidos = frozenset(CONFIGURACOES[tipo]["departamentos"])
     departamentos: dict[int, Departamento] = {}
     modelo = None
@@ -440,7 +440,7 @@ def separar(arquivo: Path, pasta_base: Path, progresso: Callable[[str], None] = 
             cancelar: threading.Event | None = None, tipo: str = "magazan",
             modelo_capa: Path | str | None = "auto") -> dict:
     if tipo not in CONFIGURACOES:
-        raise ErroRelatorio("Escolha Magazan ou Supermercado.")
+        raise ErroRelatorio("Escolha Grupo Líder ou Supermercado.")
     configuracao = CONFIGURACOES[tipo]
     if tipo == "magazan" and modelo_capa is not None:
         modelo_capa = (Path(__file__).resolve().parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
@@ -525,25 +525,38 @@ def interface(tipo_inicial="magazan", modelo_capa_inicial="auto"):
     import interface_grafica
 
     if fitz is None:
-        raise ErroRelatorio("Dependência ausente. Abra INSTALAR_DEPENDENCIAS.bat para preparar o aplicativo.")
+        raise ErroRelatorio("Dependência ausente. Abra INICIAR.bat para preparar o aplicativo.")
     interface_grafica.abrir(sys.modules[__name__], tipo_inicial, modelo_capa_inicial)
 
 
+def avisar_falha(mensagem: str) -> None:
+    """A janela abre sem console; uma falha ao iniciar precisa aparecer na tela."""
+    try:
+        from tkinter import messagebox
+        messagebox.showerror("Alterados PDF", mensagem)
+    except Exception:
+        print("ERRO:", mensagem, file=sys.stderr)
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Separa o relatório RMS em Alterados Magazan ou Alterados Supermercado.")
+    parser = argparse.ArgumentParser(description="Separa o relatório RMS em Alterados Grupo Líder ou Alterados Supermercado.")
     parser.add_argument("pdf", nargs="?", type=Path, help="PDF geral; sem este argumento, abre a janela")
     parser.add_argument("--saida", type=Path, help="Pasta base para salvar a nova pasta de departamentos")
     parser.add_argument("--tipo", choices=tuple(CONFIGURACOES), default="magazan",
                         help="magazan: 201 a 228; supermercado: 100, 102, 103, 104, 110, 300 e 500")
     grupo_capa = parser.add_mutually_exclusive_group()
-    grupo_capa.add_argument("--capa", type=Path, help="Modelo .ods da capa Magazan; por padrão, usa o modelo do pacote")
+    grupo_capa.add_argument("--capa", type=Path, help="Modelo .ods da capa do Grupo Líder; por padrão, usa o modelo do pacote")
     grupo_capa.add_argument("--sem-capa", action="store_true", help="Gera somente os PDFs, sem preencher capa")
     args = parser.parse_args()
     try:
         if args.pdf is None:
             if args.saida is not None:
                 parser.error("--saida precisa ser acompanhado do caminho do PDF")
-            interface(args.tipo, None if args.sem_capa else args.capa or "auto")
+            try:
+                interface(args.tipo, None if args.sem_capa else args.capa or "auto")
+            except Exception as erro:
+                avisar_falha(str(erro))
+                return 1
         else:
             r = separar(args.pdf, args.saida or args.pdf.resolve().parent / "PDFs_por_departamento", tipo=args.tipo,
                         modelo_capa=None if args.sem_capa else args.capa or "auto")

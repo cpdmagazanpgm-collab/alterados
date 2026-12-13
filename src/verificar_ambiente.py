@@ -25,7 +25,7 @@ def verificar(rapido=False, sem_interface=False):
 
     instalada = version("PyMuPDF")
     if instalada != VERSAO_PDF:
-        raise RuntimeError(f"PyMuPDF {instalada}: abra INSTALAR_DEPENDENCIAS.bat para instalar {VERSAO_PDF}.")
+        raise RuntimeError(f"PyMuPDF {instalada}: apague a pasta .venv e abra INICIAR.bat para instalar {VERSAO_PDF}.")
     caminho = Path(__file__).resolve().with_name("separar_departamentos.py")
     if not caminho.is_file():
         raise RuntimeError("separar_departamentos.py não encontrado. Extraia o ZIP completo.")
@@ -38,6 +38,7 @@ def verificar(rapido=False, sem_interface=False):
     sys.path.insert(0, diretorio)
     try:
         spec.loader.exec_module(app)
+        importlib.import_module("interface_grafica")
         if app.fitz is None or not callable(app.separar):
             raise RuntimeError("O aplicativo não conseguiu carregar o componente de PDF.")
         if tuple(app.CONFIGURACOES) != ("magazan", "supermercado"):
@@ -45,7 +46,7 @@ def verificar(rapido=False, sem_interface=False):
         if tuple(app.DEPARTAMENTOS_SUPERMERCADO) != (100, 102, 103, 104, 110, 300, 500):
             raise RuntimeError("A lista de departamentos de supermercado foi alterada.")
         if tuple(app.DEPARTAMENTOS_MAGAZAN) != tuple(range(201, 229)):
-            raise RuntimeError("A faixa de departamentos de Magazan foi alterada.")
+            raise RuntimeError("A faixa de departamentos do Grupo Líder foi alterada.")
         modelo_capa = caminho.parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
         if not callable(app.atualizar_capa) or not modelo_capa.is_file():
             raise RuntimeError("O modelo ou o componente de preenchimento da capa não foi encontrado.")
@@ -59,7 +60,7 @@ def verificar(rapido=False, sem_interface=False):
             try:
                 ttk.Style(raiz).theme_use("clam")
                 abas = ttk.Notebook(raiz)
-                for titulo in ("Alterados Magazan", "Alterados Supermercado"):
+                for titulo in ("Alterados Grupo Líder", "Alterados Supermercado"):
                     abas.add(ttk.Frame(abas), text=titulo)
                 if len(abas.tabs()) != 2:
                     raise RuntimeError("Não foi possível criar as duas abas.")

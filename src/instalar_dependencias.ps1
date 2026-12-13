@@ -1,7 +1,7 @@
-# Windows PowerShell 5.1. Executado por INSTALAR_DEPENDENCIAS.bat.
+# Windows PowerShell 5.1. Executado por INICIAR.bat.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$appRoot = $PSScriptRoot
+$appRoot = Split-Path -Parent $PSScriptRoot
 $taskTranscript = $false
 $taskResult = 1
 
@@ -100,7 +100,7 @@ try {
     New-Item -ItemType Directory -Path $taskLogDir -Force | Out-Null
     Start-Transcript -LiteralPath (Join-Path $taskLogDir 'instalacao.log') -Append | Out-Null
     $taskTranscript = $true
-    Write-Host 'INSTALACAO DO ALTERADOS PDF' -ForegroundColor Cyan
+    Write-Host 'INSTALACAO DO ALTERADOS PDF (somente na primeira vez)' -ForegroundColor Cyan
     Write-Host 'Verificando Python, Tkinter, pip e o componente de PDF.'
     foreach ($taskFile in @(
         'requirements.txt',
@@ -168,7 +168,18 @@ try {
     }
     Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', '-m', 'pip', 'check') -Etapa 'Verificando consistencia das dependencias...'
     Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', (Join-Path $appRoot 'src\verificar_ambiente.py')) -Etapa 'Testando as duas abas e a leitura/geracao de PDF...'
-    Write-Host "`nINSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat." -ForegroundColor Green
+    try {
+        $taskShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut(
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alterados PDF.lnk'))
+        $taskShortcut.TargetPath = Join-Path $appRoot 'INICIAR.bat'
+        $taskShortcut.WorkingDirectory = $appRoot
+        $taskShortcut.WindowStyle = 7
+        $taskShortcut.Save()
+        Write-Host 'Atalho "Alterados PDF" criado na area de trabalho.'
+    } catch {
+        Write-Host 'Nao foi possivel criar o atalho; use o INICIAR.bat.' -ForegroundColor Yellow
+    }
+    Write-Host "`nINSTALACAO CONCLUIDA E VERIFICADA." -ForegroundColor Green
     $taskResult = 0
 } catch {
     Write-Host "`nA INSTALACAO NAO FOI CONCLUIDA." -ForegroundColor Red
