@@ -45,6 +45,7 @@ departamentos aceitos, capa, formato dos PDFs e opções de terminal.
 │   └── instalacao-manual-antiga.txt
 ├── src/
 │   ├── capa_ods.py
+│   ├── interface_grafica.py
 │   ├── separar_departamentos.py
 │   ├── separar_departamentos.pyw
 │   └── verificar_ambiente.py

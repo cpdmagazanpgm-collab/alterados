@@ -107,6 +107,7 @@ try {
         'src\separar_departamentos.py',
         'src\verificar_ambiente.py',
         'src\capa_ods.py',
+        'src\interface_grafica.py',
         'assets\CAPA_DE_ALTERACAO.ods'
     )) {
         if (-not (Test-Path -LiteralPath (Join-Path $appRoot $taskFile) -PathType Leaf)) {
