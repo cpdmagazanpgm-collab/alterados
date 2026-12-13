@@ -1,7 +1,7 @@
-# Windows PowerShell 5.1. Executado por INSTALAR_DEPENDENCIAS.bat.
+# Windows PowerShell 5.1. Executado por INICIAR.bat.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$appRoot = $PSScriptRoot
+$appRoot = Split-Path -Parent $PSScriptRoot
 $taskTranscript = $false
 $taskResult = 1
 
@@ -100,13 +100,14 @@ try {
     New-Item -ItemType Directory -Path $taskLogDir -Force | Out-Null
     Start-Transcript -LiteralPath (Join-Path $taskLogDir 'instalacao.log') -Append | Out-Null
     $taskTranscript = $true
-    Write-Host 'INSTALACAO DO ALTERADOS PDF' -ForegroundColor Cyan
+    Write-Host 'INSTALACAO DO ALTERADOS PDF (somente na primeira vez)' -ForegroundColor Cyan
     Write-Host 'Verificando Python, Tkinter, pip e o componente de PDF.'
     foreach ($taskFile in @(
         'requirements.txt',
         'src\separar_departamentos.py',
         'src\verificar_ambiente.py',
         'src\capa_ods.py',
+        'src\interface_grafica.py',
         'assets\CAPA_DE_ALTERACAO.ods'
     )) {
         if (-not (Test-Path -LiteralPath (Join-Path $appRoot $taskFile) -PathType Leaf)) {
@@ -141,9 +142,8 @@ try {
             }
         }
         if (Test-Path -LiteralPath $taskVenv) {
-            $taskBackup = '.venv_anterior_' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '_' + [guid]::NewGuid().ToString('N').Substring(0, 6)
-            Rename-Item -LiteralPath $taskVenv -NewName $taskBackup
-            Write-Host "O ambiente anterior foi preservado em $taskBackup."
+            Write-Host 'O ambiente .venv existente nao passou na verificacao. Removendo-o antes de recriar.'
+            Remove-Item -LiteralPath $taskVenv -Recurse -Force
         }
         Invoke-Checked -Executable $taskPython -NativeArguments @('-I', '-m', 'venv', $taskVenv) -Etapa 'Criando o ambiente do aplicativo...'
     }
@@ -167,7 +167,18 @@ try {
     }
     Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', '-m', 'pip', 'check') -Etapa 'Verificando consistencia das dependencias...'
     Invoke-Checked -Executable $taskVenvPython -NativeArguments @('-I', (Join-Path $appRoot 'src\verificar_ambiente.py')) -Etapa 'Testando as duas abas e a leitura/geracao de PDF...'
-    Write-Host "`nINSTALACAO CONCLUIDA E VERIFICADA. Abra INICIAR.bat." -ForegroundColor Green
+    try {
+        $taskShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut(
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alterados PDF.lnk'))
+        $taskShortcut.TargetPath = Join-Path $appRoot 'INICIAR.bat'
+        $taskShortcut.WorkingDirectory = $appRoot
+        $taskShortcut.WindowStyle = 7
+        $taskShortcut.Save()
+        Write-Host 'Atalho "Alterados PDF" criado na area de trabalho.'
+    } catch {
+        Write-Host 'Nao foi possivel criar o atalho; use o INICIAR.bat.' -ForegroundColor Yellow
+    }
+    Write-Host "`nINSTALACAO CONCLUIDA E VERIFICADA." -ForegroundColor Green
     $taskResult = 0
 } catch {
     Write-Host "`nA INSTALACAO NAO FOI CONCLUIDA." -ForegroundColor Red

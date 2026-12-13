@@ -119,7 +119,7 @@ def atualizar_capa(modelo: Path, destino: Path, contagens: dict[int, int], pagin
         raise ValueError("A capa preenchida precisa ser salva como cópia do modelo.")
     if any(type(codigo) is not int or not 201 <= codigo <= 228 or type(paginas) is not int or paginas <= 0
            for codigo, paginas in contagens.items()):
-        raise ValueError("Contagens de páginas inválidas para a capa Magazan.")
+        raise ValueError("Contagens de páginas inválidas para a capa do Grupo Líder.")
     if type(paginas_212_266) is not int or not 0 <= paginas_212_266 <= contagens.get(212, 0):
         raise ValueError("Contagem inválida da seção 266 dentro do departamento 212.")
 

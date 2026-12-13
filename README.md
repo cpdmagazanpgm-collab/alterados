@@ -1,7 +1,7 @@
 # Alterados PDF
 
 Aplicativo para separar relatórios de alterações de preços em PDFs por
-departamento e, opcionalmente, preencher a capa ODS do Magazan.
+departamento e, opcionalmente, preencher a capa ODS do Grupo Líder.
 
 ## Requisitos
 
@@ -13,17 +13,17 @@ departamento e, opcionalmente, preencher a capa ODS do Magazan.
 ## Instalação e uso
 
 1. Extraia todos os arquivos do projeto para uma pasta.
-2. Execute `INSTALAR_DEPENDENCIAS.bat` e aguarde a confirmação de que a
-   instalação foi concluída e verificada.
-3. Execute `INICIAR.bat`.
-4. Escolha o PDF geral, selecione a aba Magazan ou Supermercado e informe a
+2. Execute `INICIAR.bat`. Na primeira vez ele instala o que falta e cria o
+   atalho "Alterados PDF" na área de trabalho; depois, é só abrir o atalho.
+3. Escolha o PDF geral, selecione a aba Grupo Líder ou Supermercado e informe a
    pasta de destino.
-5. Na aba Magazan, mantenha o preenchimento da capa ativado se quiser gerar
+4. Na aba Grupo Líder, mantenha o preenchimento da capa ativado se quiser gerar
    também uma cópia preenchida do modelo ODS.
 
 O instalador cria o ambiente virtual local `.venv`. Não é necessário ativá-lo
-manualmente. O `INICIAR.bat` também verifica o ambiente e chama o instalador
-quando necessário.
+manualmente. O `INICIAR.bat` verifica o ambiente em toda abertura e repete a
+instalação quando necessário. Se o ambiente estiver incompatível, ele será
+removido e recriado; pastas `.venv_anterior_*` não são criadas.
 
 Para executar pelo terminal, passe os argumentos ao BAT, por exemplo:
 
@@ -45,13 +45,12 @@ departamentos aceitos, capa, formato dos PDFs e opções de terminal.
 │   └── instalacao-manual-antiga.txt
 ├── src/
 │   ├── capa_ods.py
+│   ├── instalar_dependencias.ps1
+│   ├── interface_grafica.py
 │   ├── separar_departamentos.py
-│   ├── separar_departamentos.pyw
 │   └── verificar_ambiente.py
 ├── .gitignore
 ├── INICIAR.bat
-├── INSTALAR_DEPENDENCIAS.bat
-├── instalar_dependencias.ps1
 ├── README.md
 └── requirements.txt
 ```
