@@ -173,6 +173,7 @@ try {
         $taskShortcut.TargetPath = Join-Path $appRoot 'INICIAR.bat'
         $taskShortcut.WorkingDirectory = $appRoot
         $taskShortcut.WindowStyle = 7
+        $taskShortcut.IconLocation = (Join-Path $appRoot 'assets\icone.ico') + ',0'
         $taskShortcut.Save()
         Write-Host 'Atalho "Alterados PDF" criado na area de trabalho.'
     } catch {

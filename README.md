@@ -39,7 +39,9 @@ departamentos aceitos, capa, formato dos PDFs e opções de terminal.
 ```text
 .
 ├── assets/
-│   └── CAPA_DE_ALTERACAO.ods
+│   ├── CAPA_DE_ALTERACAO.ods
+│   ├── icone.ico
+│   └── icone.png
 ├── docs/
 │   ├── LEIA_ME.txt
 │   └── instalacao-manual-antiga.txt
