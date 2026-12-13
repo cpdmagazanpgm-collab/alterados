@@ -25,7 +25,7 @@ def verificar(rapido=False, sem_interface=False):
 
     instalada = version("PyMuPDF")
     if instalada != VERSAO_PDF:
-        raise RuntimeError(f"PyMuPDF {instalada}: apague a pasta .venv e abra INICIAR.bat para instalar {VERSAO_PDF}.")
+        raise RuntimeError(f"PyMuPDF {instalada}: abra INICIAR.bat para reinstalar a versao {VERSAO_PDF}.")
     caminho = Path(__file__).resolve().with_name("separar_departamentos.py")
     if not caminho.is_file():
         raise RuntimeError("separar_departamentos.py não encontrado. Extraia o ZIP completo.")

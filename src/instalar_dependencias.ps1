@@ -142,9 +142,8 @@ try {
             }
         }
         if (Test-Path -LiteralPath $taskVenv) {
-            $taskBackup = '.venv_anterior_' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '_' + [guid]::NewGuid().ToString('N').Substring(0, 6)
-            Rename-Item -LiteralPath $taskVenv -NewName $taskBackup
-            Write-Host "O ambiente anterior foi preservado em $taskBackup."
+            Write-Host 'O ambiente .venv existente nao passou na verificacao. Removendo-o antes de recriar.'
+            Remove-Item -LiteralPath $taskVenv -Recurse -Force
         }
         Invoke-Checked -Executable $taskPython -NativeArguments @('-I', '-m', 'venv', $taskVenv) -Etapa 'Criando o ambiente do aplicativo...'
     }

@@ -75,6 +75,8 @@ INSTALACAO E DEPENDENCIAS
   oficial da Microsoft, verificando a assinatura digital do instalador.
   O Windows pode pedir a confirmacao de administrador nessa etapa.
 - Cria um ambiente .venv na pasta do aplicativo. Nao ha ativacao manual.
+- Se o ambiente existente for incompatível, ele e removido e recriado.
+  O instalador nao cria pastas .venv_anterior_*.
 - Testa Tkinter, as duas abas, as listas de departamentos e a importacao
   do aplicativo, alem de escrita, leitura e renderizacao de PDF em memoria.
 - O resultado e os erros ficam em logs\instalacao.log.

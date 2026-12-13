@@ -22,7 +22,8 @@ departamento e, opcionalmente, preencher a capa ODS do Grupo Líder.
 
 O instalador cria o ambiente virtual local `.venv`. Não é necessário ativá-lo
 manualmente. O `INICIAR.bat` verifica o ambiente em toda abertura e repete a
-instalação quando necessário.
+instalação quando necessário. Se o ambiente estiver incompatível, ele será
+removido e recriado; pastas `.venv_anterior_*` não são criadas.
 
 Para executar pelo terminal, passe os argumentos ao BAT, por exemplo:
 
