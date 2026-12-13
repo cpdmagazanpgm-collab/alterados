@@ -142,6 +142,8 @@ class Interface:
         if os.name == "nt":
             try:
                 import ctypes
+                # Faz a barra de tarefas usar o ícone do programa, e não o do Python.
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GrupoLider.AlteradosPDF")
                 ctypes.windll.shcore.SetProcessDpiAwareness(1)
             except (AttributeError, OSError):
                 pass
@@ -193,14 +195,14 @@ class Interface:
         return campo
 
     def _icone_janela(self):
-        fitz = self.app.fitz
-        with fitz.open() as doc:
-            pagina = doc.new_page(width=64, height=64)
-            p = Pintor(fitz, pagina)
-            p.ret(0, 0, 64, 64, fundo=AZUL["cor"], raio=14)
-            p.arquivo(32, 32, "#ffffff", 2.0)
-            self.icone = self.tk.PhotoImage(data=pagina.get_pixmap(alpha=False).tobytes("png"))
-        self.raiz.iconphoto(True, self.icone)
+        assets = Path(__file__).resolve().parent.parent / "assets"
+        try:
+            self.icone = self.tk.PhotoImage(file=str(assets / "icone.png"))
+            self.raiz.iconphoto(True, self.icone)
+            if os.name == "nt":
+                self.raiz.iconbitmap(default=str(assets / "icone.ico"))
+        except self.tk.TclError:
+            pass  # sem o arquivo de ícone, a janela abre com o padrão
 
     def agendar(self, atraso=1):
         if self._redesenho is not None:
