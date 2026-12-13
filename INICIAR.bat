@@ -1,7 +1,7 @@
 @echo off
 setlocal
 chcp 65001 >nul
-title Alterados PDF - Grupo Lider e Supermercado
+title Alterados PDF - Magazan e Supermercado
 pushd "%~dp0"
 if errorlevel 1 goto falha_pasta
 if not exist "src\separar_departamentos.py" goto arquivos_faltando

@@ -8,6 +8,7 @@ cabeçalho some em janelas baixas.
 """
 from __future__ import annotations
 
+import colorsys
 import os
 import queue
 import sys
@@ -29,6 +30,14 @@ TITULO, TEXTO, APAGADO = "#08163f", "#17264d", "#56678c"
 FUNDO, CARTAO, BORDA, VERDE = "#eef4fd", "#fbfdff", "#c9d3e8", "#14857e"
 
 
+def _tingir(cor):
+    """Troca os tons de azul (e o verde dos avisos) pelo vermelho, mantendo claro e escuro."""
+    matiz, luz, saturacao = colorsys.rgb_to_hls(*(int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    if saturacao and 0.45 < matiz < 0.72:
+        matiz = 0.99
+    return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(matiz, luz, saturacao))
+
+
 def _rgb(cor):
     return tuple(int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
@@ -41,8 +50,9 @@ def _mistura(a, b, t):
 class Pintor:
     """Desenha formas e ícones numa página PDF que vira a imagem de fundo."""
 
-    def __init__(self, fitz, pagina):
+    def __init__(self, fitz, pagina, vermelho=False):
         self.f, self.p = fitz, pagina
+        self.tom = _tingir if vermelho else str
         self.ox = self.oy = 0
 
     def pt(self, x, y):
@@ -51,7 +61,7 @@ class Pintor:
     def ret(self, x0, y0, x1, y1, fundo=None, borda=None, raio=0, esp=1.5, opac=1):
         r = self.f.Rect(x0 + self.ox, y0 + self.oy, x1 + self.ox, y1 + self.oy)
         curva = min(0.5, raio / min(r.width, r.height)) if raio else None
-        self.p.draw_rect(r, color=_rgb(borda) if borda else None, fill=_rgb(fundo) if fundo else None,
+        self.p.draw_rect(r, color=_rgb(self.tom(borda)) if borda else None, fill=_rgb(self.tom(fundo)) if fundo else None,
                          width=esp if borda else 0, radius=curva, fill_opacity=opac)
 
     def sombra(self, x0, y0, x1, y1, raio, cor="#4a6aa8"):
@@ -60,8 +70,8 @@ class Pintor:
                      opac=0.022)
 
     def circulo(self, x, y, r, fundo=None, borda=None, esp=2):
-        self.p.draw_circle(self.pt(x, y), r, color=_rgb(borda) if borda else None,
-                           fill=_rgb(fundo) if fundo else None, width=esp if borda else 0)
+        self.p.draw_circle(self.pt(x, y), r, color=_rgb(self.tom(borda)) if borda else None,
+                           fill=_rgb(self.tom(fundo)) if fundo else None, width=esp if borda else 0)
 
     def forma(self, comandos, fundo=None, borda=None, esp=2, fechar=True, opac=1):
         """comandos: ("M", x, y), ("L", x, y) ou ("C", x1, y1, x2, y2, x, y)."""
@@ -78,7 +88,7 @@ class Pintor:
                 fim = self.pt(*c[5:])
                 s.draw_bezier(atual, self.pt(*c[1:3]), self.pt(*c[3:5]), fim)
             atual = fim
-        s.finish(color=_rgb(borda) if borda else None, fill=_rgb(fundo) if fundo else None,
+        s.finish(color=_rgb(self.tom(borda)) if borda else None, fill=_rgb(self.tom(fundo)) if fundo else None,
                  width=esp if borda else 0, closePath=fechar, lineCap=1, lineJoin=1, fill_opacity=opac)
         s.commit()
 
@@ -148,7 +158,7 @@ class Interface:
             except (AttributeError, OSError):
                 pass
         self.raiz = raiz = tk.Tk()
-        raiz.title("Alterados PDF - Grupo Líder e Supermercado")
+        raiz.title("Alterados PDF - Magazan e Supermercado")
         familias = set(font.families(raiz))
         self.fonte = next((f for f in ("Segoe UI", "Inter", "Open Sans", "DejaVu Sans") if f in familias),
                           "TkDefaultFont")
@@ -212,12 +222,15 @@ class Interface:
     def X(self, x):
         return (x + self.ox) * self.s
 
+    def tom(self, cor):
+        return _tingir(cor) if self.aba == "supermercado" else cor
+
     def Y(self, y):
         return (y + self.oy) * self.s
 
     def texto(self, x, y, conteudo, tam, cor=TEXTO, negrito=False, ancora="w", **opcoes):
         fonte = (self.fonte, -max(8, round(tam * self.s)), "bold" if negrito else "normal")
-        return self.tela.create_text(self.X(x), self.Y(y), text=conteudo, font=fonte, fill=cor,
+        return self.tela.create_text(self.X(x), self.Y(y), text=conteudo, font=fonte, fill=self.tom(cor),
                                      anchor=ancora, **opcoes)
 
     def area(self, x0, y0, x1, y1, comando):
@@ -241,7 +254,7 @@ class Interface:
         self.areas, self.textos = [], []
         with fitz.open() as doc:
             pagina = doc.new_page(width=larg_base, height=alt_base)
-            p = Pintor(fitz, pagina)
+            p = Pintor(fitz, pagina, self.aba == "supermercado")
             self.pintar_fundo(p, larg_base, alt_base, lateral)
             p.ox, p.oy = self.ox, self.oy
             if not sem_topo:
@@ -250,6 +263,7 @@ class Interface:
             self.pintar_abas(p)
             imagem = pagina.get_pixmap(matrix=fitz.Matrix(s, s), alpha=False).tobytes("png")
         self.fundo = self.tk.PhotoImage(data=imagem)
+        self.tela.configure(bg=self.tom(FUNDO))
         foco = self.raiz.focus_get()
         self.tela.delete("all")
         self.tela.create_image(0, 0, image=self.fundo, anchor="nw")
@@ -293,7 +307,7 @@ class Interface:
         self.textos.append(lambda x=113.5 + p.ox: self._fixo(x, 127, "PDF", 23, "#ffffff"))
         if not compacta:
             self.textos.append(lambda: self._fixo(123, 179, "Alterados PDF", 27, "#ffffff"))
-            self.textos.append(lambda: self._fixo(118, 209, "Grupo Líder e Supermercado", 13.5,
+            self.textos.append(lambda: self._fixo(123, 209, "Magazan e Supermercado", 14.5,
                                                   "#ffffff", False))
 
         # Menu.
@@ -368,7 +382,9 @@ class Interface:
 
         def mostrar(focar=False):
             entrada.configure(font=(self.fonte, -max(8, round(17 * self.s)), "bold" if negrito else "normal"),
-                              state="normal" if habilitado else "readonly")
+                              state="normal" if habilitado else "readonly", fg=self.tom(TEXTO),
+                              bg=self.tom(CARTAO), readonlybackground=self.tom(CARTAO),
+                              insertbackground=self.tom(TEXTO))
             self.tela.create_window(self.X(inicio), self.Y(meio), window=entrada, anchor="w",
                                     width=largura * self.s, height=(y1 - y0 - 8) * self.s)
             entrada.xview_moveto(1)
@@ -414,8 +430,8 @@ class Interface:
         cor, livre, d = tema["cor"], self.ocupado is None, self.direita
         self.cartao(p, 264, 402, d, 1035)
 
-        for chave, x0, x1, rotulo in (("magazan", 269, 585, "Alterados Grupo Líder"),
-                                      ("supermercado", 587, 912, "Alterados Supermercado")):
+        for chave, x0, x1, rotulo in (("magazan", 269, 543, "Alterados Magazan"),
+                                      ("supermercado", 545, 870, "Alterados Supermercado")):
             ativa = chave == tipo
             fundo = TEMAS[chave]["cor"] if ativa else "#e6ecf9"
             p.forma([("M", x0, 404), ("L", x0, 358), ("C", x0, 347, x0 + 7, 340, x0 + 18, 340),
@@ -424,7 +440,7 @@ class Interface:
             if chave == "magazan":
                 p.grade(x0 + 44, 374, tinta)
             else:
-                p.carrinho(x0 + 43, 373, tinta if ativa else VERMELHO["cor"])
+                p.carrinho(x0 + 43, 373, tinta)
             self.T(x0 + 75, 375, rotulo, 18, tinta, True)
             self.area(x0, 340, x1, 404, lambda c=chave: self.trocar_aba(c))
 
@@ -463,7 +479,7 @@ class Interface:
             p.visto(326, 670, cor)
             self.T(369, 659, "Somente os departamentos 100, 102, 103, 104, 110, 300 e 500.", 18, TITULO, True)
             self.T(369, 686, "A lista é fixa: nenhum outro código entra nesta aba.", 17)
-            self.T(369, 746, "Gera PDFs e resumos. A capa de alteração é exclusiva do Grupo Líder.", 17)
+            self.T(369, 746, "Gera PDFs e resumos. A capa de alteração é exclusiva do Magazan.", 17)
             p.info(326, 746, cor)
 
         p.ret(286, 799, d - 21, 863, fundo=tema["caixa"], raio=12)
@@ -539,7 +555,7 @@ class Interface:
         self.agendar()
 
     def sobre(self):
-        self.aviso.showinfo("Sobre", "Alterados PDF - Grupo Líder e Supermercado\n\n"
+        self.aviso.showinfo("Sobre", "Alterados PDF - Magazan e Supermercado\n\n"
                             "Separa o relatório geral de alterações de preços em um PDF por departamento.",
                             parent=self.raiz)
 

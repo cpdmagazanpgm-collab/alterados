@@ -1,4 +1,4 @@
-ALTERADOS PDF - GRUPO LIDER E SUPERMERCADO
+ALTERADOS PDF - MAGAZAN E SUPERMERCADO
 
 COMO USAR NO WINDOWS
 1. Extraia TODOS os arquivos do ZIP para uma pasta do seu computador.
@@ -6,26 +6,26 @@ COMO USAR NO WINDOWS
    "Alterados PDF" na area de trabalho.
 3. Nas proximas vezes, abra o atalho (ou o INICIAR.bat).
 4. Escolha o PDF geral no campo do topo. O mesmo PDF atende as duas abas.
-5. Selecione Alterados Grupo Lider ou Alterados Supermercado.
+5. Selecione Alterados Magazan ou Alterados Supermercado.
 6. Confira a pasta de destino da aba e clique em Separar departamentos.
-7. Em Grupo Lider, mantenha marcada a opcao de preencher a capa. O modelo enviado
+7. Em Magazan, mantenha marcada a opcao de preencher a capa. O modelo enviado
    ja acompanha o aplicativo; se desejar, selecione outro modelo .ods igual.
 8. Ao terminar, clique em Abrir pasta. A capa preenchida fica junto dos PDFs.
    Para o outro grupo, use a outra aba.
 
 ABAS E DEPARTAMENTOS
-- Alterados Grupo Lider: todos os codigos de 201 a 228, inclusive.
+- Alterados Magazan: todos os codigos de 201 a 228, inclusive.
 - Alterados Supermercado: EXCLUSIVAMENTE 100, 102, 103, 104, 110, 300 e 500.
 A lista de supermercado e fixa. Nenhum outro codigo entra nesta aba.
 O programa reconhece DEPARTAMENTO pelo titulo e pelo recuo do codigo e nome,
 distinguindo corretamente os codigos de SECAO.
 Se um codigo da lista nao tiver produtos no PDF, ele aparece no resumo como
 ausente e nao e criado um PDF vazio. A lista nao e ampliada ou substituida.
-As pastas de saida tem prefixos Alterados_Grupo_Lider ou Alterados_Supermercado.
+As pastas de saida tem prefixos Alterados_Magazan ou Alterados_Supermercado.
 Cada aba tem seu proprio destino, progresso e resultado.
 
-CAPA AUTOMATICA DO GRUPO LIDER
-- Salva CAPA_DE_ALTERACAO_PREENCHIDA.ods na pasta dos PDFs de Grupo Lider.
+CAPA AUTOMATICA DO MAGAZAN
+- Salva CAPA_DE_ALTERACAO_PREENCHIDA.ods na pasta dos PDFs de Magazan.
 - Preenche C (No de paginas) nas tres abas: ALTERACOES_ENTREGA,
   ALTERACOES_RECEBIMENTO e ALTERACOES_N. Os nomes originais sao preservados.
 - Reabre cada PDF final e conta suas paginas, sem usar as paginas do PDF geral.
@@ -45,7 +45,7 @@ CAPA AUTOMATICA DO GRUPO LIDER
 - O modelo precisa ter uma linha para cada departamento que tenha gerado PDF.
   Se faltar uma linha, o aplicativo informa o codigo para corrigir o modelo.
 - Supermercado gera somente os PDFs e resumos do seu grupo.
-- Se desejar gerar apenas PDFs, desmarque Preencher a capa na aba Grupo Lider.
+- Se desejar gerar apenas PDFs, desmarque Preencher a capa na aba Magazan.
 
 PADRAO DOS PDFS
 O gerador de PDFs e o mesmo da versao anterior: fonte, tamanho, colunas,
@@ -99,8 +99,8 @@ O nome do PDF e a posicao das paginas podem mudar; a identificacao usa o conteud
 PDF escaneado, protegido por senha ou com outro modelo nao e suportado.
 
 PELO TERMINAL (OPCIONAL)
-Grupo Lider:  INICIAR.bat "C:\Relatorios\geral.pdf" --tipo magazan
+Magazan:      INICIAR.bat "C:\Relatorios\geral.pdf" --tipo magazan
 Supermercado: INICIAR.bat "C:\Relatorios\geral.pdf" --tipo supermercado
 Para escolher o destino, acrescente --saida "C:\Relatorios\Separados".
 Para escolher outra capa, acrescente --capa "C:\Relatorios\CAPA.ods".
-Para gerar so os PDFs de Grupo Lider, acrescente --sem-capa.
+Para gerar so os PDFs de Magazan, acrescente --sem-capa.

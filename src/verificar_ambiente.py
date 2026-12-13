@@ -46,7 +46,7 @@ def verificar(rapido=False, sem_interface=False):
         if tuple(app.DEPARTAMENTOS_SUPERMERCADO) != (100, 102, 103, 104, 110, 300, 500):
             raise RuntimeError("A lista de departamentos de supermercado foi alterada.")
         if tuple(app.DEPARTAMENTOS_MAGAZAN) != tuple(range(201, 229)):
-            raise RuntimeError("A faixa de departamentos do Grupo Líder foi alterada.")
+            raise RuntimeError("A faixa de departamentos de Magazan foi alterada.")
         modelo_capa = caminho.parent.parent / "assets" / "CAPA_DE_ALTERACAO.ods"
         if not callable(app.atualizar_capa) or not modelo_capa.is_file():
             raise RuntimeError("O modelo ou o componente de preenchimento da capa não foi encontrado.")
@@ -60,7 +60,7 @@ def verificar(rapido=False, sem_interface=False):
             try:
                 ttk.Style(raiz).theme_use("clam")
                 abas = ttk.Notebook(raiz)
-                for titulo in ("Alterados Grupo Líder", "Alterados Supermercado"):
+                for titulo in ("Alterados Magazan", "Alterados Supermercado"):
                     abas.add(ttk.Frame(abas), text=titulo)
                 if len(abas.tabs()) != 2:
                     raise RuntimeError("Não foi possível criar as duas abas.")
